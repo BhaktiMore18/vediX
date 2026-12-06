@@ -24,6 +24,27 @@ flowchart TD
     A1 -- "Streams response" --> A3
 ```
 
+## Configuration
+
+For Streamlit Cloud, add these values in the app's **Manage app > Settings >
+Secrets**:
+
+```toml
+OLLAMA_API_KEY = "your-ollama-api-key"
+OLLAMA_MODEL = "qwen3-coder-next:latest"
+```
+
+For local development, set `OLLAMA_API_KEY` and `OLLAMA_MODEL` in the
+environment or in a `.env` file in the project directory:
+
+```env
+OLLAMA_API_KEY=your-ollama-api-key
+OLLAMA_MODEL=your-model-name
+```
+
+The app reads Streamlit Secrets first, then falls back to environment variables.
+Do not commit real API keys to the repository.
+
 ## Chapters
 
 1. [Chat Session State](Chat_Session_State.md)
