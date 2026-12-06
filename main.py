@@ -58,7 +58,7 @@ if prompt:
                 response_container.markdown(full_response + "▌")
         except errors.ServerError as error:
             st.error(
-                f"Gemini is temporarily unavailable (HTTP {error.status_code}). "
+                f"Gemini is temporarily unavailable (HTTP {error.code}). "
                 "Please try again shortly. If this keeps happening, set "
                 "GEMINI_MODEL=gemini-3.6-flash in your .env file and restart the app."
             )
