@@ -1,6 +1,6 @@
 # vediX
 
-This project, *vediX*, creates a user-friendly **Streamlit chatbot** that allows you to have real-time conversations with an **Ollama large language model**. It provides an intuitive interface where you can type your questions, see previous messages, and watch the AI's responses appear word by word, making the interaction feel highly responsive and engaging.
+This project, *vediX*, creates a user-friendly **Streamlit chatbot** that allows you to have real-time conversations with a **Gemini model**. It provides an intuitive interface where you can type your questions, see previous messages, and watch the AI's responses appear word by word, making the interaction feel highly responsive and engaging.
 
 
 ## Visual Overview
@@ -9,7 +9,7 @@ This project, *vediX*, creates a user-friendly **Streamlit chatbot** that allows
 flowchart TD
     A0["Streamlit Chat Interface
 "]
-    A1["Ollama Model Client
+    A1["Gemini API Client
 "]
     A2["Chat Session State
 "]
@@ -24,22 +24,36 @@ flowchart TD
     A1 -- "Streams response" --> A3
 ```
 
-## Configuration
+## Start locally
 
-For Streamlit Cloud, add these values in the app's **Manage app > Settings >
-Secrets**:
+1. Create a Gemini API key in [Google AI Studio](https://aistudio.google.com/apikey).
+2. In the project folder, create a `.env` file with:
+
+   ```env
+   GEMINI_API_KEY=your-gemini-api-key
+   GEMINI_MODEL=gemini-3.8-flash
+   ```
+
+3. Install dependencies and start the app:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   streamlit run main.py
+   ```
+
+No Ollama installation or local model is needed. The Gemini API free tier has
+usage limits and only includes certain models; check Google's current
+[pricing](https://ai.google.dev/gemini-api/docs/pricing) and
+[rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
+If your selected model returns a temporary `503 UNAVAILABLE`, try another
+available model, such as `gemini-3.6-flash`, by changing `GEMINI_MODEL` in
+`.env` and restarting the app.
+
+For Streamlit Cloud, add these values in the app's **Manage app > Settings > Secrets**:
 
 ```toml
-OLLAMA_API_KEY = "your-ollama-api-key"
-OLLAMA_MODEL = "qwen3-coder-next:latest"
-```
-
-For local development, set `OLLAMA_API_KEY` and `OLLAMA_MODEL` in the
-environment or in a `.env` file in the project directory:
-
-```env
-OLLAMA_API_KEY=your-ollama-api-key
-OLLAMA_MODEL=your-model-name
+GEMINI_API_KEY = "your-gemini-api-key"
+GEMINI_MODEL = "gemini-3.8-flash"
 ```
 
 The app reads Streamlit Secrets first, then falls back to environment variables.

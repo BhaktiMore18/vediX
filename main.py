@@ -1,7 +1,8 @@
 import os
 import streamlit as st
 from dotenv import load_dotenv
-from ollama import Client
+from google import genai
+from google.genai import errors
 from streamlit.errors import StreamlitSecretNotFoundError
 
 load_dotenv()
@@ -17,24 +18,19 @@ def get_setting(name: str) -> str | None:
     return value or os.getenv(name)
 
 
-API_KEY = get_setting("OLLAMA_API_KEY")
-MODEL_NAME = get_setting("OLLAMA_MODEL")
+API_KEY = get_setting("GEMINI_API_KEY")
+MODEL_NAME = get_setting("GEMINI_MODEL")
 
 if not API_KEY:
-    st.error("Set OLLAMA_API_KEY in Streamlit Secrets or your environment/.env file.")
+    st.error("Set GEMINI_API_KEY in Streamlit Secrets or your environment/.env file.")
     st.stop()
 if not MODEL_NAME:
-    st.error("Set OLLAMA_MODEL in Streamlit Secrets or your environment/.env file.")
+    st.error("Set GEMINI_MODEL in Streamlit Secrets or your environment/.env file.")
     st.stop()
 
-client = Client(
-    host = "https://ollama.com",
-    headers={
-        "Authorization": f"Bearer {API_KEY}"
-    }
-)
+client = genai.Client(api_key=API_KEY)
 
-st.title("VediX: Ollama chatbot")
+st.title("VediX: Gemini chatbot")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []  
@@ -52,15 +48,21 @@ if prompt:
         response_container = st.empty()
         full_response = ""
 
-        for chunk in client.chat(
-            model=MODEL_NAME, 
-            messages=[{"role": "user", "content": prompt}],
-            stream=True
-        ):
-            token = chunk["message"]["content"]
-            full_response += token
-            response_container.markdown(full_response + "▌")  # Show typing indicator  
-        
-        st.session_state.messages.append(
-            {"role": "assistant", "content": full_response}
-        )
+        try:
+            for chunk in client.models.generate_content_stream(
+                model=MODEL_NAME,
+                contents=prompt,
+            ):
+                token = chunk.text or ""
+                full_response += token
+                response_container.markdown(full_response + "▌")
+        except errors.ServerError as error:
+            st.error(
+                f"Gemini is temporarily unavailable (HTTP {error.status_code}). "
+                "Please try again shortly. If this keeps happening, set "
+                "GEMINI_MODEL=gemini-3.6-flash in your .env file and restart the app."
+            )
+        else:
+            st.session_state.messages.append(
+                {"role": "assistant", "content": full_response}
+            )

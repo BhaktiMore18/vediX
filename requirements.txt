@@ -1,4 +1,4 @@
-ollama
+google-genai
 python-dotenv
 streamlit
 ipykernel
