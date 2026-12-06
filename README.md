@@ -45,9 +45,9 @@ No Ollama installation or local model is needed. The Gemini API free tier has
 usage limits and only includes certain models; check Google's current
 [pricing](https://ai.google.dev/gemini-api/docs/pricing) and
 [rate limits](https://ai.google.dev/gemini-api/docs/rate-limits).
-If your selected model returns a temporary `503 UNAVAILABLE`, try another
-available model, such as `gemini-3.6-flash`, by changing `GEMINI_MODEL` in
-`.env` and restarting the app.
+If your selected model returns a temporary `503 UNAVAILABLE`, the app
+automatically retries with `gemini-3.6-flash`. You can also change
+`GEMINI_MODEL` in `.env` to select another model.
 
 For Streamlit Cloud, add these values in the app's **Manage app > Settings > Secrets**:
 
